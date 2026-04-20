@@ -312,6 +312,29 @@ input[type=file]{display:none;}
 .empty .eico{font-size:3rem;margin-bottom:10px;}
 .empty p{font-size:0.88rem;}
 
+/* ===== REPORT ===== */
+.rpt-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}
+.rpt-card{background:white;border-radius:12px;padding:16px;box-shadow:0 1px 4px rgba(0,0,0,0.08);text-align:center;}
+.rpt-card .rv{font-size:2rem;font-weight:800;line-height:1;}
+.rpt-card .rl{font-size:0.72rem;color:var(--muted);margin-top:4px;}
+.rpt-section{background:white;border-radius:12px;padding:16px;box-shadow:0 1px 4px rgba(0,0,0,0.08);margin-bottom:14px;}
+.rpt-section h3{font-size:0.9rem;font-weight:700;margin-bottom:12px;color:var(--primary);}
+.rpt-row{display:flex;align-items:center;padding:9px 0;border-bottom:1px solid #f5f5f5;gap:10px;}
+.rpt-row:last-child{border-bottom:none;}
+.rpt-mname{flex:1;font-size:0.85rem;font-weight:600;}
+.rpt-badges{display:flex;gap:5px;flex-shrink:0;}
+.rbadge{font-size:0.72rem;padding:3px 8px;border-radius:12px;font-weight:700;}
+.rb-pass{background:#e8f5e9;color:#1b5e20;}
+.rb-fail{background:#ffebee;color:#b71c1c;}
+.rb-na{background:#f5f5f5;color:#9e9e9e;}
+.rpt-note{font-size:0.72rem;color:var(--muted);margin-top:3px;}
+.rpt-photo{width:36px;height:36px;object-fit:cover;border-radius:5px;cursor:pointer;border:1px solid var(--border);}
+.bar-wrap{margin-bottom:8px;}
+.bar-label{display:flex;justify-content:space-between;font-size:0.78rem;margin-bottom:4px;}
+.bar-track{height:10px;background:#f0f0f0;border-radius:5px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:5px;transition:width 0.4s;}
+.fail-list .rpt-row{border-left:3px solid var(--danger);padding-left:10px;margin-bottom:4px;border-radius:0 6px 6px 0;background:#fff8f8;}
+
 /* ===== PRINT ===== */
 @media print{
   .app-header,.bottom-nav,.fab,.photo-btn,.tog,.h-icon-btn{display:none!important;}
@@ -404,6 +427,15 @@ input[type=file]{display:none;}
       <div id="histContent"></div>
     </div>
 
+    <!-- REPORT PAGE -->
+    <div class="page" id="pageReport">
+      <div style="display:flex;gap:8px;margin-bottom:14px;align-items:center;">
+        <input type="date" class="finp" id="rptDate" style="flex:1;padding:8px 12px;" onchange="loadReport()"/>
+        <button class="btn btn-sm btn-outline" onclick="printReport()">🖨 In</button>
+      </div>
+      <div id="rptContent"><div class="empty"><div class="eico">📊</div><p>Chọn ngày để xem báo cáo</p></div></div>
+    </div>
+
     <!-- SETTINGS PAGE -->
     <div class="page" id="pageSettings">
       <div class="scard">
@@ -454,6 +486,9 @@ input[type=file]{display:none;}
     </button>
     <button class="nav-btn" id="nb-history" onclick="showPage('history')">
       <span class="ni">🕐</span><span>Lịch sử</span>
+    </button>
+    <button class="nav-btn" id="nb-report" onclick="showPage('report')">
+      <span class="ni">📊</span><span>Báo cáo</span>
     </button>
     <button class="nav-btn" id="nb-settings" onclick="showPage('settings')">
       <span class="ni">⚙️</span><span>Cài đặt</span>
@@ -975,6 +1010,131 @@ async function loadRecord(clId, date, person) {
 }
 
 // ============================================================
+// REPORT
+// ============================================================
+async function loadReport() {
+  const date = document.getElementById('rptDate').value;
+  if (!date) return;
+  loading(true, 'Đang tải báo cáo...');
+  try {
+    const { data:cl } = await sb.from('checklists').select('*').eq('date', date).maybeSingle();
+    if (!cl) {
+      document.getElementById('rptContent').innerHTML =
+        `<div class="empty"><div class="eico">📋</div><p>Không có dữ liệu ngày ${date}</p></div>`;
+      loading(false); return;
+    }
+
+    const { data:rows } = await sb.from('checklist_rows')
+      .select('*,row_photos(*)').eq('checklist_id', cl.id).order('group_name').order('machine_name');
+
+    let dat=0, fail=0, chua=0, totalPhotos=0;
+    rows.forEach(r => {
+      totalPhotos += (r.row_photos||[]).length;
+      if (r.ban_result==='dat' && r.vi_tri_result==='dat') dat++;
+      else if (r.ban_result==='khong' || r.vi_tri_result==='khong') fail++;
+      else chua++;
+    });
+    const total = rows.length;
+    const pct = total ? Math.round(dat/total*100) : 0;
+    const pctColor = pct>=80?'#2e7d32':pct>=60?'#e65100':'#c62828';
+
+    const failRows  = rows.filter(r => r.ban_result==='khong' || r.vi_tri_result==='khong');
+    const groups    = [...new Set(rows.map(r=>r.group_name||'Khác'))];
+
+    let html = `
+      <!-- HEADER -->
+      <div class="rpt-section" style="background:linear-gradient(135deg,#1565c0,#0d47a1);color:white;padding:20px;">
+        <div style="font-size:0.8rem;opacity:0.8;margin-bottom:4px;">Báo cáo 5S ngày</div>
+        <div style="font-size:1.3rem;font-weight:800;">${date}</div>
+        <div style="font-size:0.85rem;margin-top:4px;opacity:0.9;">👤 ${cl.person}</div>
+        <div style="font-size:3rem;font-weight:800;text-align:right;margin-top:-40px;color:${pct>=80?'#a5d6a7':pct>=60?'#ffcc80':'#ef9a9a'}">${pct}%</div>
+        <div style="text-align:right;font-size:0.75rem;opacity:0.8;margin-top:-8px;">tỉ lệ đạt</div>
+      </div>
+
+      <!-- SUMMARY CARDS -->
+      <div class="rpt-cards">
+        <div class="rpt-card"><div class="rv" style="color:#2e7d32">${dat}</div><div class="rl">✓ Đạt</div></div>
+        <div class="rpt-card"><div class="rv" style="color:#c62828">${fail}</div><div class="rl">✗ Không đạt</div></div>
+        <div class="rpt-card"><div class="rv" style="color:#888">${chua}</div><div class="rl">⏳ Chưa KT</div></div>
+        <div class="rpt-card"><div class="rv" style="color:#1565c0">${totalPhotos}</div><div class="rl">📷 Hình ảnh</div></div>
+      </div>
+
+      <!-- PROGRESS BAR -->
+      <div class="rpt-section">
+        <h3>Tỉ lệ theo tiêu chí</h3>
+        ${['Bàn Thao Tác','Vị Trí TP-BTP'].map((lbl,i) => {
+          const field = i===0 ? 'ban_result' : 'vi_tri_result';
+          const ok = rows.filter(r=>r[field]==='dat').length;
+          const p  = total ? Math.round(ok/total*100) : 0;
+          const c  = p>=80?'#2e7d32':p>=60?'#e65100':'#c62828';
+          return `<div class="bar-wrap">
+            <div class="bar-label"><span>${lbl}</span><span style="font-weight:700;color:${c}">${ok}/${total} (${p}%)</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:${p}%;background:${c}"></div></div>
+          </div>`;
+        }).join('')}
+      </div>
+
+      <!-- FAILED MACHINES -->
+      ${failRows.length ? `
+      <div class="rpt-section">
+        <h3 style="color:#c62828;">⚠️ Máy không đạt (${failRows.length})</h3>
+        <div class="fail-list">
+          ${failRows.map(r => `
+            <div class="rpt-row">
+              <div style="flex:1">
+                <div class="rpt-mname">${r.machine_name}</div>
+                <div class="rpt-badges" style="margin-top:4px;">
+                  <span class="rbadge ${r.ban_result==='dat'?'rb-pass':r.ban_result==='khong'?'rb-fail':'rb-na'}">
+                    Bàn: ${r.ban_result==='dat'?'Đạt':r.ban_result==='khong'?'KĐạt':'—'}
+                  </span>
+                  <span class="rbadge ${r.vi_tri_result==='dat'?'rb-pass':r.vi_tri_result==='khong'?'rb-fail':'rb-na'}">
+                    Vị trí: ${r.vi_tri_result==='dat'?'Đạt':r.vi_tri_result==='khong'?'KĐạt':'—'}
+                  </span>
+                </div>
+                ${r.note?`<div class="rpt-note">📝 ${r.note}</div>`:''}
+              </div>
+              ${(r.row_photos||[]).slice(0,2).map(p=>`<img class="rpt-photo" src="${p.photo_url}" onclick="viewFull('${p.photo_url}')">`).join('')}
+            </div>
+          `).join('')}
+        </div>
+      </div>` : `<div class="rpt-section" style="text-align:center;color:#2e7d32;padding:20px;">
+        <div style="font-size:2rem;">🎉</div>
+        <div style="font-weight:700;margin-top:6px;">Tất cả máy đều đạt!</div>
+      </div>`}
+
+      <!-- FULL LIST BY GROUP -->
+      ${groups.map(g => {
+        const gRows = rows.filter(r=>(r.group_name||'Khác')===g);
+        return `<div class="rpt-section">
+          <h3>Nhóm ${g}</h3>
+          ${gRows.map(r => {
+            const pass = r.ban_result==='dat' && r.vi_tri_result==='dat';
+            const bad  = r.ban_result==='khong' || r.vi_tri_result==='khong';
+            return `<div class="rpt-row">
+              <div style="width:8px;height:8px;border-radius:50%;background:${pass?'#2e7d32':bad?'#c62828':'#ddd'};flex-shrink:0;"></div>
+              <div style="flex:1">
+                <div class="rpt-mname">${r.machine_name}</div>
+                ${r.note?`<div class="rpt-note">📝 ${r.note}</div>`:''}
+              </div>
+              <div class="rpt-badges">
+                <span class="rbadge ${r.ban_result==='dat'?'rb-pass':r.ban_result==='khong'?'rb-fail':'rb-na'}">${r.ban_result==='dat'?'✓':r.ban_result==='khong'?'✗':'—'}</span>
+                <span class="rbadge ${r.vi_tri_result==='dat'?'rb-pass':r.vi_tri_result==='khong'?'rb-fail':'rb-na'}">${r.vi_tri_result==='dat'?'✓':r.vi_tri_result==='khong'?'✗':'—'}</span>
+              </div>
+              ${(r.row_photos||[]).length?`<span style="font-size:0.72rem;color:#1565c0;">📷${(r.row_photos||[]).length}</span>`:''}
+            </div>`;
+          }).join('')}
+        </div>`;
+      }).join('')}
+    `;
+
+    document.getElementById('rptContent').innerHTML = html;
+  } catch(e) { toast('Lỗi: ' + e.message); console.error(e); }
+  loading(false);
+}
+
+function printReport() { window.print(); }
+
+// ============================================================
 // MACHINE MANAGEMENT
 // ============================================================
 function toggleMachineList() {
@@ -1062,6 +1222,7 @@ function showPage(id) {
   document.getElementById('nb-'+id).classList.add('active');
   document.getElementById('fabSave').style.display = id==='checklist'?'':'none';
   if (id==='history') loadHistory();
+  if (id==='report') { document.getElementById('rptDate').value=document.getElementById('curDate').value; loadReport(); }
 }
 
 // ============================================================
