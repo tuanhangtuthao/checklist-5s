@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+<meta name="theme-color" content="#1565c0"/>
+<title>Check List 5S</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<style>
+:root{
+  --primary:#1565c0;--primary-dark:#0d47a1;
+  --success:#2e7d32;--danger:#c62828;--warning:#e65100;
+  --bg:#f0f4f8;--card:#fff;--text:#222;--muted:#888;--border:#e0e0e0;
+  --nav-h:62px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overflow-x:hidden;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);max-width:640px;margin:0 auto;}
+
+/* ===== SETUP ===== */
+.setup-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(135deg,#e3f2fd,#f0f4f8);}
+.setup-card{background:white;border-radius:20px;padding:32px 24px;width:100%;max-width:420px;box-shadow:0 8px 32px rgba(0,0,0,0.12);}
+.setup-logo{text-align:center;margin-bottom:28px;}
+.setup-logo .ico{font-size:3.5rem;}
+.setup-logo h1{font-size:1.4rem;color:var(--primary);margin-top:8px;font-weight:800;}
+.setup-logo p{font-size:0.82rem;color:var(--muted);margin-top:4px;}
+.hint-box{background:#e3f2fd;border-radius:10px;padding:14px;font-size:0.78rem;color:#0d47a1;line-height:1.7;margin-top:16px;}
+.hint-box strong{display:block;margin-bottom:4px;}
+
+/* ===== HEADER ===== */
+.app-header{
+  position:fixed;top:0;left:0;right:0;max-width:640px;margin:0 auto;
+  background:var(--primary);color:white;
+  padding:10px 14px 10px;z-index:100;
+  box-shadow:0 2px 8px rgba(0,0,0,0.2);
+}
+.header-row1{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+.header-title{font-size:1rem;font-weight:800;flex:1;}
+.header-row2{display:flex;gap:8px;}
+.h-input{
+  background:rgba(255,255,255,0.2);border:1px solid rgba(255,255,255,0.3);
+  color:white;padding:7px 10px;border-radius:8px;font-size:0.84rem;
+  outline:none;flex:1;font-family:inherit;
+}
+.h-input::placeholder{color:rgba(255,255,255,0.6);}
+.h-input:focus{background:rgba(255,255,255,0.3);}
+.h-icon-btn{
+  background:rgba(255,255,255,0.2);border:none;color:white;
+  padding:7px 12px;border-radius:8px;cursor:pointer;font-size:0.9rem;flex-shrink:0;
+}
+
+/* ===== BOTTOM NAV ===== */
+.bottom-nav{
+  position:fixed;bottom:0;left:0;right:0;max-width:640px;margin:0 auto;
+  background:white;border-top:1px solid var(--border);
+  display:flex;height:var(--nav-h);z-index:100;
+  box-shadow:0 -2px 12px rgba(0,0,0,0.08);
+}
+.nav-btn{
+  flex:1;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:2px;border:none;background:none;
+  color:var(--muted);font-size:0.68rem;font-family:inherit;
+  cursor:pointer;padding:8px 4px;transition:color 0.15s;
+}
+.nav-btn .ni{font-size:1.5rem;line-height:1;}
+.nav-btn.active{color:var(--primary);}
+.nav-btn.active .ni{transform:scale(1.08);}
+
+/* ===== CONTENT ===== */
+.content{padding:12px;padding-bottom:calc(var(--nav-h) + 12px);}
+
+/* ===== PAGES ===== */
+.page{display:none;}
+.page.show{display:block;}
+
+/* ===== SUMMARY BAR ===== */
+.sum-bar{display:flex;gap:6px;margin-bottom:12px;overflow-x:auto;padding-bottom:4px;}
+.sum-chip{
+  flex-shrink:0;padding:6px 12px;border-radius:20px;
+  font-size:0.78rem;font-weight:700;white-space:nowrap;
+}
+.chip-g{background:#e8f5e9;color:#1b5e20;}
+.chip-r{background:#ffebee;color:#b71c1c;}
+.chip-y{background:#f5f5f5;color:#616161;}
+.chip-b{background:#e3f2fd;color:#0d47a1;}
+
+/* ===== GROUP LABEL ===== */
+.grp-lbl{
+  font-size:0.72rem;font-weight:700;text-transform:uppercase;
+  letter-spacing:0.8px;color:var(--muted);padding:10px 2px 4px;
+}
+
+/* ===== MACHINE CARD ===== */
+.mcard{
+  background:white;border-radius:12px;margin-bottom:8px;
+  overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,0.08);
+  border-left:4px solid var(--border);transition:border-color 0.2s;
+}
+.mcard.s-pass{border-left-color:var(--success);}
+.mcard.s-fail{border-left-color:var(--danger);}
+.mcard.s-part{border-left-color:var(--warning);}
+
+.mcard-head{
+  display:flex;align-items:center;padding:12px 14px;cursor:pointer;
+  user-select:none;gap:10px;
+}
+.mcard-name{font-weight:700;font-size:0.95rem;}
+.mcard-sub{font-size:0.72rem;color:var(--muted);margin-top:2px;}
+.mcard-dot{width:10px;height:10px;border-radius:50%;background:#ddd;flex-shrink:0;}
+.dot-pass{background:var(--success);}
+.dot-fail{background:var(--danger);}
+.mcard-arrow{color:#ccc;font-size:0.9rem;flex-shrink:0;transition:transform 0.2s;}
+.mcard.open .mcard-arrow{transform:rotate(180deg);}
+
+.mcard-body{display:none;padding:0 14px 14px;border-top:1px solid #f5f5f5;}
+.mcard.open .mcard-body{display:block;}
+
+/* ===== CHECK ROWS ===== */
+.chk-row{display:flex;align-items:center;padding:10px 0;border-bottom:1px solid #fafafa;gap:8px;}
+.chk-row:last-of-type{border-bottom:none;}
+.chk-lbl{flex:1;font-size:0.85rem;font-weight:600;color:#444;}
+.tog-grp{display:flex;gap:6px;flex-shrink:0;}
+.tog{
+  padding:8px 14px;border-radius:8px;border:2px solid var(--border);
+  background:white;font-size:0.82rem;font-weight:700;cursor:pointer;
+  transition:all 0.15s;min-width:72px;text-align:center;
+}
+.tog:active{transform:scale(0.94);}
+.tog.t-pass{background:var(--success);border-color:var(--success);color:white;}
+.tog.t-fail{background:var(--danger);border-color:var(--danger);color:white;}
+
+/* ===== NOTE + PHOTO ===== */
+.extra-row{display:flex;gap:8px;margin-top:10px;align-items:flex-start;}
+.note-inp{
+  flex:1;border:1px solid var(--border);border-radius:8px;
+  padding:8px 10px;font-size:0.85rem;font-family:inherit;
+  resize:none;outline:none;min-height:60px;color:var(--text);
+}
+.note-inp:focus{border-color:var(--primary);}
+.photo-btn{
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  padding:8px 10px;border-radius:8px;border:1px solid var(--border);
+  background:white;cursor:pointer;font-size:0.7rem;color:var(--primary);
+  flex-shrink:0;min-width:60px;position:relative;
+}
+.photo-btn .pico{font-size:1.5rem;}
+.pbadge{
+  position:absolute;top:-6px;right:-6px;
+  background:var(--danger);color:white;border-radius:10px;
+  font-size:0.62rem;font-weight:700;padding:1px 5px;min-width:18px;text-align:center;
+}
+
+/* ===== PHOTO PREVIEWS IN CARD ===== */
+.photo-previews{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;}
+.prev-img{width:58px;height:58px;object-fit:cover;border-radius:7px;cursor:pointer;border:2px solid var(--border);}
+.prev-img:active{opacity:0.8;}
+
+/* ===== BOTTOM SHEET ===== */
+.bsheet{
+  display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);
+  z-index:300;align-items:flex-end;
+}
+.bsheet.show{display:flex;}
+.bsheet-inner{
+  background:white;border-radius:20px 20px 0 0;padding:16px 16px 24px;
+  width:100%;max-width:640px;margin:0 auto;max-height:85vh;overflow-y:auto;
+}
+.bsheet-handle{width:40px;height:4px;background:#ddd;border-radius:2px;margin:0 auto 16px;}
+.bsheet-title{font-weight:700;font-size:1rem;margin-bottom:14px;color:var(--primary);}
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;}
+.pitem{position:relative;aspect-ratio:1;}
+.pitem img{width:100%;height:100%;object-fit:cover;border-radius:8px;cursor:pointer;}
+.pdel{
+  position:absolute;top:4px;right:4px;
+  background:rgba(198,40,40,0.9);color:white;
+  border:none;border-radius:50%;width:26px;height:26px;
+  cursor:pointer;font-size:0.85rem;display:flex;align-items:center;justify-content:center;
+}
+.add-tile{
+  aspect-ratio:1;border:2px dashed var(--border);border-radius:8px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  color:var(--primary);font-size:0.72rem;font-weight:600;gap:4px;cursor:pointer;
+}
+.add-tile .ati{font-size:1.8rem;}
+.photo-actions{display:flex;gap:8px;margin-bottom:8px;}
+.photo-actions label{
+  flex:1;display:flex;align-items:center;justify-content:center;gap:6px;
+  padding:12px;border-radius:10px;font-size:0.85rem;font-weight:700;cursor:pointer;
+}
+input[type=file]{display:none;}
+
+/* ===== FULLSCREEN ===== */
+.fullpic{
+  display:none;position:fixed;inset:0;background:rgba(0,0,0,0.96);
+  z-index:500;align-items:center;justify-content:center;
+}
+.fullpic.show{display:flex;}
+.fullpic img{max-width:100%;max-height:100%;object-fit:contain;}
+.fullpic-close{
+  position:absolute;top:14px;right:14px;color:white;font-size:1.4rem;
+  background:rgba(0,0,0,0.5);border-radius:50%;width:42px;height:42px;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;
+}
+
+/* ===== HISTORY ===== */
+.hist-item{
+  background:white;border-radius:12px;padding:16px;margin-bottom:10px;
+  box-shadow:0 1px 4px rgba(0,0,0,0.07);cursor:pointer;
+}
+.hist-item:active{opacity:0.85;}
+.hist-row1{display:flex;justify-content:space-between;align-items:flex-start;}
+.hist-date{font-weight:700;font-size:1rem;}
+.hist-by{font-size:0.75rem;color:var(--muted);margin-top:3px;}
+.hist-pct{font-size:1.5rem;font-weight:800;text-align:right;}
+.hist-pct-lbl{font-size:0.68rem;color:var(--muted);}
+.hist-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;}
+
+/* ===== SETTINGS ===== */
+.scard{background:white;border-radius:12px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,0.07);margin-bottom:14px;}
+.sitem{
+  display:flex;align-items:center;padding:14px 16px;border-bottom:1px solid #f5f5f5;
+  cursor:pointer;gap:12px;
+}
+.sitem:last-child{border-bottom:none;}
+.sitem:active{background:#f8f9ff;}
+.sico{font-size:1.2rem;width:28px;text-align:center;}
+.slbl{flex:1;font-size:0.9rem;font-weight:500;}
+.sarr{color:#ddd;font-size:1rem;}
+
+.mlist{background:white;border-radius:12px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,0.07);}
+.mitem{display:flex;align-items:center;padding:12px 16px;border-bottom:1px solid #f5f5f5;}
+.mitem:last-child{border-bottom:none;}
+.mitem-name{flex:1;font-weight:600;font-size:0.9rem;}
+.mitem-grp{font-size:0.72rem;color:var(--muted);}
+
+/* ===== FAB ===== */
+.fab{
+  position:fixed;bottom:calc(var(--nav-h) + 12px);right:16px;
+  background:var(--success);color:white;border:none;
+  border-radius:28px;padding:12px 20px;
+  font-size:0.9rem;font-weight:700;cursor:pointer;
+  box-shadow:0 4px 16px rgba(46,125,50,0.4);
+  display:flex;align-items:center;gap:6px;z-index:50;
+}
+.fab:active{transform:scale(0.96);}
+
+/* ===== FORMS ===== */
+.fg{margin-bottom:14px;}
+.flbl{display:block;font-size:0.82rem;font-weight:600;color:#555;margin-bottom:5px;}
+.finp{
+  width:100%;padding:11px 14px;border:1.5px solid var(--border);
+  border-radius:10px;font-size:0.9rem;font-family:inherit;
+  outline:none;color:var(--text);transition:border-color 0.2s;
+}
+.finp:focus{border-color:var(--primary);}
+
+/* ===== BUTTONS ===== */
+.btn{
+  padding:12px 20px;border-radius:10px;border:none;font-size:0.9rem;
+  font-weight:700;cursor:pointer;display:inline-flex;
+  align-items:center;justify-content:center;gap:6px;font-family:inherit;
+}
+.btn:active{transform:scale(0.97);}
+.btn-primary{background:var(--primary);color:white;width:100%;padding:14px;}
+.btn-success{background:var(--success);color:white;}
+.btn-danger{background:var(--danger);color:white;}
+.btn-gray{background:#f0f0f0;color:#555;}
+.btn-outline{background:white;border:2px solid var(--primary);color:var(--primary);}
+.btn-sm{padding:8px 14px;font-size:0.82rem;border-radius:8px;}
+
+/* ===== OVERLAY MODAL ===== */
+.overlay{
+  display:none;position:fixed;inset:0;background:rgba(0,0,0,0.45);
+  z-index:200;align-items:center;justify-content:center;padding:20px;
+}
+.overlay.show{display:flex;}
+.modal{
+  background:white;border-radius:16px;padding:24px;width:100%;
+  max-width:400px;box-shadow:0 8px 32px rgba(0,0,0,0.2);
+}
+.modal-title{font-size:1rem;font-weight:700;color:var(--primary);margin-bottom:18px;}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;}
+
+/* ===== LOADING ===== */
+.loading{
+  display:none;position:fixed;inset:0;background:rgba(255,255,255,0.88);
+  z-index:600;align-items:center;justify-content:center;flex-direction:column;gap:12px;
+}
+.loading.show{display:flex;}
+.spin{
+  width:42px;height:42px;border:4px solid #e0e0e0;
+  border-top-color:var(--primary);border-radius:50%;
+  animation:spin 0.8s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg);}}
+.spin-lbl{font-size:0.85rem;color:#666;}
+
+/* ===== TOAST ===== */
+.toast{
+  position:fixed;bottom:calc(var(--nav-h) + 14px);left:50%;
+  transform:translateX(-50%);background:rgba(30,30,30,0.95);color:white;
+  padding:10px 20px;border-radius:20px;font-size:0.85rem;font-weight:600;
+  z-index:700;opacity:0;transition:opacity 0.3s;white-space:nowrap;
+  pointer-events:none;
+}
+.toast.show{opacity:1;}
+
+/* ===== EMPTY STATE ===== */
+.empty{text-align:center;padding:48px 20px;color:#bbb;}
+.empty .eico{font-size:3rem;margin-bottom:10px;}
+.empty p{font-size:0.88rem;}
+
+/* ===== PRINT ===== */
+@media print{
+  .app-header,.bottom-nav,.fab,.photo-btn,.tog,.h-icon-btn{display:none!important;}
+  .mcard-body{display:block!important;}
+  body{background:white;}
+  .content{padding:0;}
+}
+
+/* ===== TABLET / DESKTOP ===== */
+@media(min-width:640px){
+  .app-header,.bottom-nav,.fab{left:50%;transform:translateX(-50%);right:auto;width:640px;}
+  .fab{right:auto;margin-left:480px;}
+}
+</style>
+</head>
+<body>
+
+<!-- LOADING -->
+<div class="loading" id="loading">
+  <div class="spin"></div>
+  <div class="spin-lbl" id="loadingMsg">Đang kết nối...</div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- ===== SETUP SCREEN ===== -->
+<div id="screenSetup">
+  <div class="setup-wrap">
+    <div class="setup-card">
+      <div class="setup-logo">
+        <div class="ico">✅</div>
+        <h1>Check List 5S Hằng Ngày</h1>
+        <p>Kết nối Supabase để dùng chung</p>
+      </div>
+
+      <div class="fg">
+        <label class="flbl">Supabase Project URL</label>
+        <input class="finp" type="url" id="setupUrl" placeholder="https://xxxxxxxx.supabase.co"/>
+      </div>
+      <div class="fg">
+        <label class="flbl">Supabase Anon Key</label>
+        <input class="finp" type="text" id="setupKey" placeholder="eyJhbGci..."/>
+      </div>
+      <button class="btn btn-primary" onclick="connectSupabase()">🔗 Kết nối & Bắt đầu</button>
+
+      <div class="hint-box">
+        <strong>📋 Hướng dẫn nhanh:</strong>
+        1. Đăng ký tại <strong>supabase.com</strong> (miễn phí)<br/>
+        2. Tạo project mới → vào <strong>SQL Editor</strong><br/>
+        3. Chạy file <strong>schema.sql</strong> trong thư mục này<br/>
+        4. Vào <strong>Settings → API</strong> → copy URL + anon key<br/>
+        5. Dán vào đây và nhấn Kết nối
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MAIN APP ===== -->
+<div id="screenApp" style="display:none;">
+
+  <!-- HEADER -->
+  <div class="app-header" id="appHeader">
+    <div class="header-row1">
+      <div class="header-title">✅ Check List 5S</div>
+      <button class="h-icon-btn" onclick="window.print()" title="In">🖨</button>
+      <button class="h-icon-btn" onclick="refreshPage()" title="Làm mới">↺</button>
+    </div>
+    <div class="header-row2">
+      <input type="date" class="h-input" id="curDate" onchange="onDateChange()" style="max-width:150px;"/>
+      <input type="text" class="h-input" id="curPerson" placeholder="Người kiểm tra..."/>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content" id="mainContent">
+
+    <!-- CHECKLIST PAGE -->
+    <div class="page show" id="pageChecklist">
+      <div class="sum-bar" id="sumBar"></div>
+      <div id="clContent"></div>
+    </div>
+
+    <!-- HISTORY PAGE -->
+    <div class="page" id="pageHistory">
+      <div style="display:flex;gap:8px;margin-bottom:12px;">
+        <input type="month" class="finp" id="histMonth" style="flex:1;padding:8px 12px;" onchange="loadHistory()"/>
+        <button class="btn btn-sm btn-outline" onclick="loadHistory()">Lọc</button>
+      </div>
+      <div id="histContent"></div>
+    </div>
+
+    <!-- SETTINGS PAGE -->
+    <div class="page" id="pageSettings">
+      <div class="scard">
+        <div class="sitem" onclick="toggleMachineList()">
+          <span class="sico">🔧</span>
+          <span class="slbl">Quản lý danh sách máy</span>
+          <span class="sarr" id="machArrow">›</span>
+        </div>
+        <div class="sitem" onclick="expandAll()">
+          <span class="sico">📂</span>
+          <span class="slbl">Mở rộng tất cả máy</span>
+          <span class="sarr">›</span>
+        </div>
+        <div class="sitem" onclick="collapseAll()">
+          <span class="sico">📁</span>
+          <span class="slbl">Thu gọn tất cả máy</span>
+          <span class="sarr">›</span>
+        </div>
+        <div class="sitem" onclick="doResetConfig()">
+          <span class="sico">🔄</span>
+          <span class="slbl">Đổi kết nối Supabase</span>
+          <span class="sarr">›</span>
+        </div>
+      </div>
+
+      <div id="machSection" style="display:none;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <div style="font-weight:700;font-size:0.9rem;">Danh sách máy</div>
+          <button class="btn btn-sm btn-success" onclick="openAddMachine()">+ Thêm</button>
+        </div>
+        <div class="mlist" id="machList"></div>
+      </div>
+
+      <div style="margin-top:24px;text-align:center;font-size:0.72rem;color:#ccc;">
+        Check List 5S v1.0 · Powered by Supabase
+      </div>
+    </div>
+
+  </div><!-- /content -->
+
+  <!-- FAB -->
+  <button class="fab" id="fabSave" onclick="saveChecklist()">💾 Lưu</button>
+
+  <!-- BOTTOM NAV -->
+  <div class="bottom-nav">
+    <button class="nav-btn active" id="nb-checklist" onclick="showPage('checklist')">
+      <span class="ni">📋</span><span>Checklist</span>
+    </button>
+    <button class="nav-btn" id="nb-history" onclick="showPage('history')">
+      <span class="ni">🕐</span><span>Lịch sử</span>
+    </button>
+    <button class="nav-btn" id="nb-settings" onclick="showPage('settings')">
+      <span class="ni">⚙️</span><span>Cài đặt</span>
+    </button>
+  </div>
+
+</div><!-- /screenApp -->
+
+<!-- ===== PHOTO BOTTOM SHEET ===== -->
+<div class="bsheet" id="photoSheet">
+  <div class="bsheet-inner">
+    <div class="bsheet-handle"></div>
+    <div class="bsheet-title" id="sheetTitle">Hình ảnh</div>
+    <div class="pgrid" id="photoGrid"></div>
+    <div class="photo-actions">
+      <label class="btn btn-primary btn-sm" style="flex:1;">
+        📷 Chụp ảnh
+        <input type="file" accept="image/*" capture="environment" multiple onchange="handlePhotos(event)"/>
+      </label>
+      <label class="btn btn-outline btn-sm" style="flex:1;">
+        🖼 Thư viện
+        <input type="file" accept="image/*" multiple onchange="handlePhotos(event)"/>
+      </label>
+    </div>
+    <button class="btn btn-gray btn-sm" onclick="closeSheet()" style="width:100%;">Đóng</button>
+  </div>
+</div>
+
+<!-- FULLSCREEN PHOTO -->
+<div class="fullpic" id="fullpic" onclick="this.classList.remove('show')">
+  <div class="fullpic-close">✕</div>
+  <img id="fullpicImg" src="" alt=""/>
+</div>
+
+<!-- MACHINE MODAL -->
+<div class="overlay" id="machOverlay">
+  <div class="modal">
+    <div class="modal-title" id="machModalTitle">Thêm máy</div>
+    <div class="fg">
+      <label class="flbl">Tên máy</label>
+      <input class="finp" id="mName" placeholder="VD: TCNC 32, CT-10..."/>
+    </div>
+    <div class="fg">
+      <label class="flbl">Nhóm máy</label>
+      <select class="finp" id="mGroup">
+        <option value="TCNC">TCNC</option>
+        <option value="CT">CT</option>
+        <option value="Khác">Khác</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-gray btn-sm" onclick="closeMachModal()">Hủy</button>
+      <button class="btn btn-danger btn-sm" id="mDelBtn" style="display:none" onclick="deleteMachine()">Xóa</button>
+      <button class="btn btn-success btn-sm" onclick="saveMachine()">Lưu</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// CONFIG
+// ============================================================
+const SB_URL_KEY = 'cl5s_url';
+const SB_KEY_KEY = 'cl5s_key';
+
+let sb = null;
+let machines = [];
+let checkData = {};   // { machineId: { ban, viTri, note, photos:[{url, blob?, dbId?, rowId?}] } }
+let photoMachineId = null;
+let editMachineId  = null;
+let curChecklistId = null;
+
+// ============================================================
+// INIT
+// ============================================================
+const HARDCODED_URL = 'https://hictnanopqpzbhhmcknd.supabase.co';
+const HARDCODED_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhpY3RuYW5vcHFwemJoaG1ja25kIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY2MjM4MzksImV4cCI6MjA5MjE5OTgzOX0.pvhEHJQh2UTAS5HweCxhHSovQSHdB8MvAcR7fJZHAHo';
+
+async function init() {
+  loading(true, 'Đang kết nối...');
+  try {
+    sb = supabase.createClient(HARDCODED_URL, HARDCODED_KEY);
+    await loadMachines();
+    hideSetup(true);
+    initApp();
+  } catch(e) { hideSetup(false); toast('Không kết nối được! ' + e.message); }
+  loading(false);
+}
+
+function hideSetup(showApp) {
+  document.getElementById('screenSetup').style.display = showApp ? 'none' : '';
+  document.getElementById('screenApp').style.display   = showApp ? '' : 'none';
+}
+
+function initApp() {
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('curDate').value = today;
+  const n = new Date();
+  document.getElementById('histMonth').value = `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}`;
+  adjustContentPadding();
+  renderChecklist();
+}
+
+function adjustContentPadding() {
+  const h = document.getElementById('appHeader').offsetHeight;
+  document.getElementById('mainContent').style.paddingTop = (h + 10) + 'px';
+}
+
+// ============================================================
+// SUPABASE CONNECT
+// ============================================================
+async function connectSupabase() {
+  const url = document.getElementById('setupUrl').value.trim();
+  const key = document.getElementById('setupKey').value.trim();
+  if (!url || !key) { toast('Vui lòng nhập đủ URL và Key!'); return; }
+  loading(true, 'Đang kết nối...');
+  try {
+    sb = supabase.createClient(url, key);
+    const { error } = await sb.from('machines').select('id').limit(1);
+    if (error) throw error;
+    localStorage.setItem(SB_URL_KEY, url);
+    localStorage.setItem(SB_KEY_KEY, key);
+    await loadMachines();
+    hideSetup(true);
+    initApp();
+    toast('✅ Kết nối thành công!');
+  } catch(e) { toast('Lỗi: ' + (e.message || 'Kiểm tra lại URL và Key')); }
+  loading(false);
+}
+
+function doResetConfig() {
+  if (!confirm('Đổi kết nối Supabase?')) return;
+  localStorage.removeItem(SB_URL_KEY); localStorage.removeItem(SB_KEY_KEY);
+  location.reload();
+}
+
+// ============================================================
+// MACHINES
+// ============================================================
+async function loadMachines() {
+  const { data, error } = await sb.from('machines')
+    .select('*').eq('is_active', true).order('order_num').order('name');
+  if (error) throw error;
+  machines = data || [];
+  if (!machines.length) await seedMachines();
+}
+
+async function seedMachines() {
+  const rows = [
+    ...Array.from({length:28},(_,i)=>({name:'TCNC '+(i+4),group_name:'TCNC',order_num:i+1,is_active:true})),
+    ...Array.from({length:9},(_,i)=>({name:'CT-'+(i+1).toString().padStart(2,'0'),group_name:'CT',order_num:100+i+1,is_active:true})),
+  ];
+  const { data } = await sb.from('machines').insert(rows).select();
+  machines = data || rows;
+}
+
+// ============================================================
+// CHECK DATA
+// ============================================================
+function cd(mid) {
+  if (!checkData[mid]) checkData[mid] = { ban:null, viTri:null, note:'', photos:[] };
+  return checkData[mid];
+}
+
+function setResult(mid, field, val) {
+  const d = cd(mid);
+  d[field] = d[field] === val ? null : val;
+  refreshCard(mid);
+  updateSumBar();
+}
+
+// ============================================================
+// RENDER CHECKLIST
+// ============================================================
+function renderChecklist() {
+  checkData = {}; curChecklistId = null;
+  const groups = [...new Set(machines.map(m => m.group_name))];
+  document.getElementById('clContent').innerHTML = groups.map(g => {
+    const gm = machines.filter(m => m.group_name === g);
+    return `<div class="grp-lbl">${g}</div>` + gm.map(cardHTML).join('');
+  }).join('');
+  updateSumBar();
+}
+
+function cardHTML(m) {
+  return `<div class="mcard" id="mc-${m.id}">
+    <div class="mcard-head" onclick="toggleCard('${m.id}')">
+      <div style="flex:1">
+        <div class="mcard-name">${m.name}</div>
+        <div class="mcard-sub" id="msub-${m.id}">Chưa kiểm tra</div>
+      </div>
+      <div class="mcard-dot" id="mdot-${m.id}"></div>
+      <div class="mcard-arrow">▾</div>
+    </div>
+    <div class="mcard-body">
+      <div class="chk-row">
+        <span class="chk-lbl">Bàn Thao Tác</span>
+        <div class="tog-grp">
+          <button class="tog" id="tb-dat-${m.id}" onclick="setResult('${m.id}','ban','dat')">✓ Đạt</button>
+          <button class="tog" id="tb-fail-${m.id}" onclick="setResult('${m.id}','ban','khong')">✗ KĐạt</button>
+        </div>
+      </div>
+      <div class="chk-row">
+        <span class="chk-lbl">Vị Trí TP-BTP</span>
+        <div class="tog-grp">
+          <button class="tog" id="tv-dat-${m.id}" onclick="setResult('${m.id}','viTri','dat')">✓ Đạt</button>
+          <button class="tog" id="tv-fail-${m.id}" onclick="setResult('${m.id}','viTri','khong')">✗ KĐạt</button>
+        </div>
+      </div>
+      <div class="extra-row">
+        <textarea class="note-inp" id="note-${m.id}" rows="2" placeholder="Ghi chú..."
+          oninput="cd('${m.id}').note=this.value"></textarea>
+        <button class="photo-btn" onclick="openSheet('${m.id}')">
+          <span class="pico">📷</span>
+          <span>Ảnh</span>
+          <span class="pbadge" id="pbadge-${m.id}" style="display:none">0</span>
+        </button>
+      </div>
+      <div class="photo-previews" id="pprev-${m.id}"></div>
+    </div>
+  </div>`;
+}
+
+function toggleCard(mid) {
+  const c = document.getElementById('mc-'+mid);
+  c.classList.toggle('open');
+}
+
+function expandAll()  { machines.forEach(m => document.getElementById('mc-'+m.id)?.classList.add('open')); }
+function collapseAll(){ machines.forEach(m => document.getElementById('mc-'+m.id)?.classList.remove('open')); }
+
+function refreshCard(mid) {
+  const d = cd(mid);
+  // toggles
+  document.getElementById('tb-dat-'+mid).className  = 'tog' + (d.ban==='dat'  ? ' t-pass' : '');
+  document.getElementById('tb-fail-'+mid).className = 'tog' + (d.ban==='khong'? ' t-fail' : '');
+  document.getElementById('tv-dat-'+mid).className  = 'tog' + (d.viTri==='dat'  ? ' t-pass' : '');
+  document.getElementById('tv-fail-'+mid).className = 'tog' + (d.viTri==='khong'? ' t-fail' : '');
+  // status
+  const card = document.getElementById('mc-'+mid);
+  const dot  = document.getElementById('mdot-'+mid);
+  const sub  = document.getElementById('msub-'+mid);
+  const fail = d.ban==='khong' || d.viTri==='khong';
+  const pass = d.ban==='dat'   && d.viTri==='dat';
+  card.className = 'mcard' + (pass?' s-pass':fail?' s-fail':d.ban||d.viTri?' s-part':'') + (card.classList.contains('open')?' open':'');
+  dot.className  = 'mcard-dot' + (pass?' dot-pass':fail?' dot-fail':'');
+  sub.textContent= pass?'✓ Đạt':fail?'✗ Có vấn đề':d.ban||d.viTri?'Đang nhập...':'Chưa kiểm tra';
+  sub.style.color= pass?'#2e7d32':fail?'#c62828':'#888';
+  // photo badge & previews
+  refreshPhotoPreviews(mid);
+}
+
+function refreshPhotoPreviews(mid) {
+  const d = cd(mid);
+  const badge = document.getElementById('pbadge-'+mid);
+  const prev  = document.getElementById('pprev-'+mid);
+  if (!badge || !prev) return;
+  const cnt = d.photos.length;
+  badge.textContent = cnt; badge.style.display = cnt ? '' : 'none';
+  prev.innerHTML = d.photos.slice(0,5).map((p,i) =>
+    `<img class="prev-img" src="${p.url}" onclick="viewFull('${p.url}')" alt="ảnh ${i+1}"/>`
+  ).join('') + (cnt>5?`<span style="font-size:0.78rem;color:var(--muted);align-self:center">+${cnt-5}</span>`:'');
+}
+
+function updateSumBar() {
+  let dat=0,fail=0,chua=0,photos=0;
+  machines.forEach(m=>{
+    const d=cd(m.id); photos+=d.photos.length;
+    if (d.ban==='dat'&&d.viTri==='dat') dat++;
+    else if (d.ban==='khong'||d.viTri==='khong') fail++;
+    else chua++;
+  });
+  document.getElementById('sumBar').innerHTML=`
+    <div class="sum-chip chip-g">✓ ${dat} Đạt</div>
+    <div class="sum-chip chip-r">✗ ${fail} Không đạt</div>
+    <div class="sum-chip chip-y">⏳ ${chua} Chưa KT</div>
+    <div class="sum-chip chip-b">📷 ${photos} ảnh</div>
+    <div class="sum-chip chip-y">🔧 ${machines.length} máy</div>
+  `;
+}
+
+// ============================================================
+// SAVE CHECKLIST
+// ============================================================
+async function saveChecklist() {
+  const date   = document.getElementById('curDate').value;
+  const person = document.getElementById('curPerson').value.trim();
+  if (!date)   { toast('Chọn ngày kiểm tra!'); return; }
+  if (!person) { toast('Nhập tên người kiểm tra!'); return; }
+  loading(true, 'Đang lưu...');
+  try {
+    // upsert checklist header
+    const { data:cl, error:ce } = await sb.from('checklists')
+      .upsert({ date, person, saved_at:new Date().toISOString() }, { onConflict:'date' })
+      .select().single();
+    if (ce) throw ce;
+    curChecklistId = cl.id;
+
+    // delete old rows
+    await sb.from('checklist_rows').delete().eq('checklist_id', cl.id);
+
+    // insert rows
+    const rows = machines.map(m => {
+      const d = cd(m.id);
+      return { checklist_id:cl.id, machine_id:m.id, machine_name:m.name,
+               group_name:m.group_name, ban_result:d.ban,
+               vi_tri_result:d.viTri, note:d.note||'' };
+    });
+    const { data:savedRows, error:re } = await sb.from('checklist_rows').insert(rows).select();
+    if (re) throw re;
+
+    // upload pending photos
+    for (const row of savedRows) {
+      const d = cd(row.machine_id);
+      for (const photo of d.photos) {
+        if (photo.dbId) continue; // already saved
+        if (photo.blob) {
+          const path = `${cl.id}/${row.id}/${Date.now()}_${Math.random().toString(36).slice(2)}.jpg`;
+          const { error:ue } = await sb.storage.from('photos').upload(path, photo.blob, { contentType:'image/jpeg', upsert:true });
+          if (!ue) {
+            const { data:pub } = sb.storage.from('photos').getPublicUrl(path);
+            const { data:pr } = await sb.from('row_photos').insert({ row_id:row.id, photo_url:pub.publicUrl }).select().single();
+            photo.url   = pub.publicUrl;
+            photo.dbId  = pr?.id;
+            photo.rowId = row.id;
+            delete photo.blob;
+          }
+        }
+      }
+    }
+    toast('✅ Đã lưu checklist!');
+  } catch(e) { toast('Lỗi lưu: ' + e.message); console.error(e); }
+  loading(false);
+}
+
+// ============================================================
+// DATE CHANGE — load existing record
+// ============================================================
+async function onDateChange() {
+  const date = document.getElementById('curDate').value;
+  loading(true, 'Đang tải...');
+  try {
+    const { data:cl } = await sb.from('checklists').select('*').eq('date', date).maybeSingle();
+    if (cl) {
+      document.getElementById('curPerson').value = cl.person;
+      curChecklistId = cl.id;
+      const { data:rows } = await sb.from('checklist_rows')
+        .select('*,row_photos(*)').eq('checklist_id', cl.id);
+      checkData = {};
+      (rows||[]).forEach(r => {
+        checkData[r.machine_id] = {
+          ban: r.ban_result, viTri: r.vi_tri_result, note: r.note||'',
+          photos: (r.row_photos||[]).map(p=>({ url:p.photo_url, dbId:p.id, rowId:r.id }))
+        };
+      });
+      machines.forEach(m => { refreshCard(m.id); syncNoteField(m.id); });
+      updateSumBar();
+      toast('Đã tải dữ liệu ngày ' + date);
+    } else {
+      checkData = {}; curChecklistId = null;
+      document.getElementById('curPerson').value = '';
+      machines.forEach(m => { refreshCard(m.id); syncNoteField(m.id); });
+      updateSumBar();
+    }
+  } catch(e) { toast('Lỗi tải dữ liệu'); }
+  loading(false);
+}
+
+function syncNoteField(mid) {
+  const el = document.getElementById('note-'+mid);
+  if (el) el.value = cd(mid).note || '';
+}
+
+function refreshPage() { onDateChange(); }
+
+// ============================================================
+// PHOTOS
+// ============================================================
+function openSheet(mid) {
+  photoMachineId = mid;
+  const m = machines.find(x => x.id === mid);
+  document.getElementById('sheetTitle').textContent = '📷 ' + m.name;
+  renderPhotoGrid();
+  document.getElementById('photoSheet').classList.add('show');
+}
+
+function closeSheet() {
+  document.getElementById('photoSheet').classList.remove('show');
+  photoMachineId = null;
+}
+
+function renderPhotoGrid() {
+  const d = cd(photoMachineId);
+  const g = document.getElementById('photoGrid');
+  g.innerHTML = d.photos.map((p,i) => `
+    <div class="pitem">
+      <img src="${p.url}" onclick="viewFull('${p.url}')"/>
+      <button class="pdel" onclick="removePhoto(${i})">✕</button>
+    </div>`).join('') +
+    `<label class="add-tile">
+      <span class="ati">+</span><span>Thêm</span>
+      <input type="file" accept="image/*" multiple onchange="handlePhotos(event)"/>
+    </label>`;
+}
+
+async function handlePhotos(e) {
+  const files = Array.from(e.target.files);
+  if (!files.length || !photoMachineId) return;
+  loading(true, 'Đang xử lý ảnh...');
+  const d = cd(photoMachineId);
+  for (const f of files) {
+    const { url, blob } = await compressImg(f);
+    d.photos.push({ url, blob });
+  }
+  e.target.value = '';
+  renderPhotoGrid();
+  refreshPhotoPreviews(photoMachineId);
+  updateSumBar();
+  loading(false);
+}
+
+function removePhoto(idx) {
+  const d = cd(photoMachineId);
+  const p = d.photos[idx];
+  if (p?.dbId) sb.from('row_photos').delete().eq('id', p.dbId);
+  d.photos.splice(idx, 1);
+  renderPhotoGrid();
+  refreshPhotoPreviews(photoMachineId);
+  updateSumBar();
+}
+
+function viewFull(src) {
+  document.getElementById('fullpicImg').src = src;
+  document.getElementById('fullpic').classList.add('show');
+}
+
+async function compressImg(file, maxW=900, q=0.75) {
+  return new Promise(resolve => {
+    const reader = new FileReader();
+    reader.onload = e => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const ratio  = Math.min(maxW/img.width, maxW/img.height, 1);
+        canvas.width = img.width*ratio; canvas.height = img.height*ratio;
+        canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+        canvas.toBlob(blob => resolve({ url:canvas.toDataURL('image/jpeg',q), blob }), 'image/jpeg', q);
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+// ============================================================
+// HISTORY
+// ============================================================
+async function loadHistory() {
+  const month = document.getElementById('histMonth').value;
+  loading(true, 'Đang tải lịch sử...');
+  try {
+    let q = sb.from('checklists').select('*').order('date', {ascending:false});
+    if (month) {
+      const [y,m] = month.split('-').map(Number);
+      const lastDay = new Date(y, m, 0).getDate();
+      q = q.gte('date', month+'-01').lte('date', month+'-'+lastDay);
+    }
+    const { data:cls, error } = await q;
+    if (error) throw error;
+
+    if (!cls?.length) {
+      document.getElementById('histContent').innerHTML = `<div class="empty"><div class="eico">📋</div><p>Không có dữ liệu</p></div>`;
+      loading(false); return;
+    }
+
+    const ids = cls.map(c => c.id);
+    const { data:rows } = await sb.from('checklist_rows')
+      .select('checklist_id,ban_result,vi_tri_result').in('checklist_id', ids);
+
+    const rmap = {};
+    (rows||[]).forEach(r => {
+      if (!rmap[r.checklist_id]) rmap[r.checklist_id]={dat:0,fail:0,total:0};
+      const m = rmap[r.checklist_id]; m.total++;
+      if (r.ban_result==='dat'&&r.vi_tri_result==='dat') m.dat++;
+      else if (r.ban_result==='khong'||r.vi_tri_result==='khong') m.fail++;
+    });
+
+    document.getElementById('histContent').innerHTML = cls.map(cl => {
+      const s = rmap[cl.id]||{dat:0,fail:0,total:0};
+      const pct = s.total ? Math.round(s.dat/s.total*100) : 0;
+      const color = pct>=80?'#2e7d32':pct>=60?'#e65100':'#c62828';
+      return `<div class="hist-item" onclick="loadRecord('${cl.id}','${cl.date}','${cl.person}')">
+        <div class="hist-row1">
+          <div>
+            <div class="hist-date">${cl.date}</div>
+            <div class="hist-by">👤 ${cl.person}</div>
+          </div>
+          <div>
+            <div class="hist-pct" style="color:${color}">${pct}%</div>
+            <div class="hist-pct-lbl">tỉ lệ đạt</div>
+          </div>
+        </div>
+        <div class="hist-chips">
+          <span class="sum-chip chip-g" style="font-size:0.75rem;padding:4px 10px">✓ ${s.dat}</span>
+          <span class="sum-chip chip-r" style="font-size:0.75rem;padding:4px 10px">✗ ${s.fail}</span>
+          <span class="sum-chip chip-y" style="font-size:0.75rem;padding:4px 10px">📋 ${s.total} máy</span>
+        </div>
+      </div>`;
+    }).join('');
+  } catch(e) { toast('Lỗi: ' + e.message); }
+  loading(false);
+}
+
+async function loadRecord(clId, date, person) {
+  document.getElementById('curDate').value = date;
+  document.getElementById('curPerson').value = person;
+  showPage('checklist');
+  await onDateChange();
+}
+
+// ============================================================
+// MACHINE MANAGEMENT
+// ============================================================
+function toggleMachineList() {
+  const sec = document.getElementById('machSection');
+  const arr = document.getElementById('machArrow');
+  const show = sec.style.display === 'none';
+  sec.style.display = show ? '' : 'none';
+  arr.textContent = show ? '▾' : '›';
+  if (show) renderMachList();
+}
+
+function renderMachList() {
+  const groups = [...new Set(machines.map(m=>m.group_name))];
+  document.getElementById('machList').innerHTML = groups.map(g => {
+    const gm = machines.filter(m=>m.group_name===g);
+    return `<div style="padding:6px 16px;background:#f5f5f5;font-size:0.72rem;font-weight:700;color:#888;text-transform:uppercase;">${g}</div>` +
+      gm.map(m=>`<div class="mitem">
+        <div style="flex:1">
+          <div class="mitem-name">${m.name}</div>
+          <div class="mitem-grp">${m.group_name}</div>
+        </div>
+        <button class="btn btn-gray btn-sm" onclick="openEditMachine('${m.id}')">Sửa</button>
+      </div>`).join('');
+  }).join('');
+}
+
+function openAddMachine() {
+  editMachineId = null;
+  document.getElementById('machModalTitle').textContent='Thêm máy';
+  document.getElementById('mName').value='';
+  document.getElementById('mGroup').value='TCNC';
+  document.getElementById('mDelBtn').style.display='none';
+  document.getElementById('machOverlay').classList.add('show');
+}
+
+function openEditMachine(id) {
+  editMachineId = id;
+  const m = machines.find(x=>x.id===id);
+  document.getElementById('machModalTitle').textContent='Sửa máy';
+  document.getElementById('mName').value=m.name;
+  document.getElementById('mGroup').value=m.group_name;
+  document.getElementById('mDelBtn').style.display='';
+  document.getElementById('machOverlay').classList.add('show');
+}
+
+function closeMachModal() { document.getElementById('machOverlay').classList.remove('show'); }
+
+async function saveMachine() {
+  const name  = document.getElementById('mName').value.trim();
+  const group = document.getElementById('mGroup').value;
+  if (!name) { toast('Nhập tên máy!'); return; }
+  loading(true, 'Đang lưu...');
+  try {
+    if (editMachineId) {
+      await sb.from('machines').update({name, group_name:group}).eq('id', editMachineId);
+      machines = machines.map(m => m.id===editMachineId ? {...m,name,group_name:group} : m);
+    } else {
+      const { data } = await sb.from('machines')
+        .insert({name,group_name:group,order_num:machines.length+1,is_active:true}).select().single();
+      machines.push(data);
+    }
+    closeMachModal(); renderMachList(); renderChecklist(); toast('Đã lưu!');
+  } catch(e) { toast('Lỗi: '+e.message); }
+  loading(false);
+}
+
+async function deleteMachine() {
+  if (!confirm('Xóa máy này?')) return;
+  loading(true, 'Đang xóa...');
+  try {
+    await sb.from('machines').update({is_active:false}).eq('id',editMachineId);
+    machines = machines.filter(m=>m.id!==editMachineId);
+    closeMachModal(); renderMachList(); renderChecklist(); toast('Đã xóa máy!');
+  } catch(e) { toast('Lỗi: '+e.message); }
+  loading(false);
+}
+
+// ============================================================
+// PAGES
+// ============================================================
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('show'));
+  document.getElementById('page'+id.charAt(0).toUpperCase()+id.slice(1)).classList.add('show');
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('nb-'+id).classList.add('active');
+  document.getElementById('fabSave').style.display = id==='checklist'?'':'none';
+  if (id==='history') loadHistory();
+}
+
+// ============================================================
+// UTILS
+// ============================================================
+function loading(v, msg='Đang tải...') {
+  document.getElementById('loadingMsg').textContent = msg;
+  document.getElementById('loading').classList.toggle('show', v);
+}
+
+let _toastTimer;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('show');
+  clearTimeout(_toastTimer);
+  _toastTimer = setTimeout(()=>el.classList.remove('show'), 2800);
+}
+
+// Close on backdrop
+document.getElementById('photoSheet').addEventListener('click', e=>{if(e.target===document.getElementById('photoSheet'))closeSheet();});
+document.getElementById('machOverlay').addEventListener('click', e=>{if(e.target===document.getElementById('machOverlay'))closeMachModal();});
+
+// ============================================================
+// START
+// ============================================================
+init();
+</script>
+</body>
+</html>
